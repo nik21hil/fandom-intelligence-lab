@@ -59,7 +59,9 @@ PAGE_STYLE = """
 <style>
 :root { --navy: #13273d; --muted: #50657a; --teal: #087f76; --rule: #dce7ed;
     --workspace-height: clamp(270px, calc(100dvh - 355px), 680px); --pane-padding: .75rem;
-    --toolbar-height: 2.75rem; --pane-gap: .65rem; }
+    --toolbar-height: 2.75rem; --pane-gap: .65rem;
+    --header-background: radial-gradient(ellipse at 12% 120%, #087f76 0%, transparent 48%),
+        radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d; }
 [data-testid="stAppViewContainer"] { background: #eef4f8; }
 [data-testid="stHeader"] { background: #ffffff; }
 .block-container { max-width: 1380px; padding: 3.0rem 2.4rem 2rem; }
@@ -70,8 +72,7 @@ PAGE_STYLE = """
     font-size: .78rem; font-weight: 700; letter-spacing: .025em; color: #085c53;
 }
 .masthead { text-align: center; padding: 1.15rem .8rem 1.2rem; border-radius: 1rem;
-    background: radial-gradient(ellipse at 12% 120%, #087f76 0%, transparent 48%),
-    radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d;
+    background: var(--header-background);
     box-shadow: 0 9px 23px #19334c1e; }
 .masthead h1 { color: #ffffff; font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 760;
     letter-spacing: -.055em; line-height: 1.04; margin: 0 0 .34rem; padding: 0; }
@@ -84,7 +85,7 @@ PAGE_STYLE = """
 .st-key-workflow-nav, .st-key-workspace { padding: var(--pane-padding); border: 1px solid var(--rule); border-radius: .85rem;
     background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
 .st-key-workflow-nav { min-height: calc(var(--workspace-height) + var(--toolbar-height) + var(--pane-gap) + 2 * var(--pane-padding) + 2px);
-    overflow-y: auto; gap: .65rem; }
+    overflow-y: auto; gap: .65rem; background: var(--header-background); }
 .workflow-title { display: flex; align-items: center; justify-content: center; height: var(--toolbar-height); }
 .st-key-workflow-nav [class*="st-key-view_"] button {
     justify-content: flex-start; text-align: left; height: 3.65rem;
@@ -130,7 +131,7 @@ PAGE_STYLE = """
 .workspace-title, .workflow-title { color: var(--navy); font-size: clamp(1.15rem, 2vw, 1.65rem);
     margin: 0; text-align: center; letter-spacing: -.025em; }
 .workspace-title { padding: 0 7.5rem; }
-.workflow-title { padding: 0; }
+.workflow-title { padding: 0; color: #ffffff; }
 .st-key-workspace .section-label, .st-key-workspace .sub-label { text-align: center; }
 .st-key-workspace .section-label { font-size: 1.13rem; }
 .takeaway { border-left: 3px solid var(--teal); background: #edf8f5; border-radius: .12rem .5rem .5rem .12rem;
