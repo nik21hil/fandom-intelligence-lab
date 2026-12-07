@@ -24,10 +24,12 @@ from modeling import (
 
 NAVY = "#13273d"
 MUTED = "#50657a"
-TEAL = "#087f76"
+PREDICTION_BLUE = "#28569b"
+ACTIVATION_PLUM = "#794878"
 GRID = "#e6edf2"
 COLORS = ("#4c6888", "#087f76", "#a14e28", "#74549e")
 HEAT_SCALE = [(0, "#f1f7fa"), (0.56, "#9edbd2"), (0.80, "#247b72"), (1, "#08675f")]
+CONFUSION_SCALE = [(0, "#eef4fc"), (0.50, "#9dbce9"), (0.78, "#3769ac"), (1, PREDICTION_BLUE)]
 HEAT_LABELS = ("Narrative", "Attachment", "Collecting", "Community", "Viewing", "New experiences")
 STRATEGIES = (
     ("Low-commitment discovery", "Test a short standalone teaser with a clear premise and an easy next step."),
@@ -37,17 +39,17 @@ STRATEGIES = (
 )
 
 PERSONAS = (
-    ("📺", "The occasional watcher", "Tunes in when a title catches their eye or someone recommends it."),
-    ("📖", "The story explorer", "Follows character arcs and looks for more of the fictional world."),
-    ("🧩", "The keepsake hunter", "Looks for collectible items with a connection to the franchise."),
-    ("👥", "The fan connector", "Enjoys sharing reactions and joining conversations or fan events."),
+    ("📺", "Tunes in when a title catches their eye or someone recommends it."),
+    ("📖", "Follows character arcs and looks for more of the fictional world."),
+    ("🧩", "Looks for collectible items with a connection to the franchise."),
+    ("👥", "Enjoys sharing reactions and joining conversations or fan events."),
 )
 VIEWS = (
     ("Discover what to predict", ":material/search:"),
     ("Predict at scale", ":material/monitoring:"),
     ("From prediction to decision", ":material/ads_click:"),
 )
-VIEW_TITLES = ("Audience discovery", "Behavioral prediction", "Audience activation")
+VIEW_TITLES = ("Audience Discovery", "Behavioral Prediction", "Audience Activation")
 VIEW_ICONS = ("&#128269;", "&#128200;", "&#127919;")
 VIEW_GUIDES = (
     ("Compare the segments", "Use the heatmap for survey differences, then scroll to see how those groups overlap in behavior space."),
@@ -62,8 +64,9 @@ PAGE_STYLE = """
     --toolbar-height: 2.75rem; --pane-gap: .65rem;
     --header-background: radial-gradient(ellipse at 12% 120%, var(--teal) 0%, transparent 48%),
         radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d;
-    --workflow-background: linear-gradient(#edf5fdcc, #edf5fdcc), var(--header-background);
-    --workflow-border: #bdcedb; }
+    --workflow-background: radial-gradient(ellipse at 12% 120%, #76c6bf 0%, transparent 48%),
+        radial-gradient(ellipse at 95% -45%, #8ea9d7 0%, transparent 60%), #c7d9ef;
+    --workflow-border: #afc6de; --discovery-tile-title-size: 1rem; }
 [data-testid="stAppViewContainer"] { background: #eef4f8; }
 [data-testid="stHeader"] { background: #ffffff; }
 .block-container { max-width: 1380px; padding: 3.0rem 2.4rem 2rem; }
@@ -171,17 +174,17 @@ PAGE_STYLE = """
 .st-key-workspace .section-label { font-size: 1.13rem; }
 .takeaway { background: var(--view-accent); border-radius: .55rem;
     padding: .62rem .84rem; color: #fff; font-size: .94rem; line-height: 1.35; }
-.split-note { margin: 0; color: var(--muted); font-size: .83rem; }
+.split-note { margin: 0; color: var(--muted); font-size: .83rem; text-align: center; }
 .split-note strong { color: var(--navy); }
 .section-label { color: var(--navy); font-size: 1rem; font-weight: 730; margin: 0; }
 .sub-label { color: var(--muted); font-size: .80rem; margin: .13rem 0 0; }
 .persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .65rem; }
 .profile { border: 1px solid var(--rule); border-top: 3px solid var(--cluster); border-radius: .65rem;
     padding: .72rem .8rem; background: transparent; }
-.profile-title { color: var(--navy); font-size: .90rem; font-weight: 730; }
+.profile .profile-title { margin: 0; padding: 0; color: #374151;
+    font-size: var(--discovery-tile-title-size); font-weight: 700; }
 .profile-icon { display: inline-grid; place-items: center; width: 2rem; height: 2rem;
     border-radius: .5rem; background: #f3f8fa; margin-right: .35rem; }
-.profile h4 { font-size: .9rem; font-weight: 700; margin: .35rem 0 0; padding: 0; }
 .profile p { color: var(--muted); font-size: .77rem; margin: .25rem 0 0; line-height: 1.28; }
 .profile strong { color: var(--navy); }
 [data-testid="stMetric"] { border: 1px solid var(--view-border, var(--rule)); border-radius: .62rem; background: transparent;
@@ -197,6 +200,9 @@ PAGE_STYLE = """
 }
 [data-testid="stMetricLabel"] > div:first-child { width: 100%; }
 [data-testid="stMetricLabel"] p { color: #374151; text-align: center; white-space: normal; font-weight: 700; }
+.st-key-workspace:has(.workspace-view-0) [data-testid="stMetricLabel"] p {
+    font-size: var(--discovery-tile-title-size);
+}
 [data-testid="stMetricLabel"]:has([data-testid="stTooltipIcon"]) { padding-inline: 1.35rem; }
 [data-testid="stMetricLabel"] > label:has([data-testid="stTooltipIcon"]) {
     position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: auto; margin: 0;
@@ -295,20 +301,20 @@ def survey_heatmap(discovery) -> None:
             value = discovery.profiles[row, column]
             figure.add_annotation(
                 x=dimension, y=name, text=f"{value:.1f}", showarrow=False,
-                font=dict(color="#ffffff" if value >= 4.1 else NAVY, size=12),
+                font=dict(color="#ffffff" if value >= 4.1 else NAVY, size=12, weight=700),
             )
-    figure.update_yaxes(autorange="reversed")
-    figure.update_xaxes(tickfont_size=11)
+    figure.update_yaxes(autorange="reversed", tickfont_weight=700)
+    figure.update_xaxes(tickfont_size=11, tickfont_weight=700)
     chart(figure, "survey_heatmap", 208)
 
 
 def cluster_sizes(discovery) -> None:
     heading("Discovery group sizes", "People assigned by the survey clustering model", icon="&#128202;")
     figure = go.Figure(go.Bar(
-        x=discovery.discovery_sizes, y=SEGMENT_SHORT, orientation="h",
+        x=discovery.discovery_sizes, y=SEGMENTS, orientation="h",
         marker_color=COLORS, text=[f"{size:,}" for size in discovery.discovery_sizes],
-        customdata=SEGMENTS, textposition="outside", cliponaxis=False,
-        hovertemplate="%{customdata}<br>%{x:,} people<extra></extra>",
+        textposition="outside", cliponaxis=False,
+        hovertemplate="%{y}<br>%{x:,} people<extra></extra>",
     ))
     figure.update_xaxes(visible=False, range=[0, discovery.discovery_sizes.max() * 1.23])
     figure.update_yaxes(autorange="reversed")
@@ -342,7 +348,7 @@ def show_discovery(population, discovery, fitted) -> None:
 
     heading("Audience personas", "These illustrative personas are creative interpretations of the survey clusters. Individual motivations can vary within each group.", icon="&#128101;")
     cards = []
-    for index, (icon, persona, description) in enumerate(PERSONAS):
+    for index, (icon, description) in enumerate(PERSONAS):
         profile = discovery.profiles[index]
         drivers = np.argsort(profile - discovery.profiles.mean(axis=0))[-2:][::-1]
         descriptions = [f"{SURVEY_COLUMNS[i]} {profile[i]:.1f}" for i in drivers]
@@ -351,8 +357,8 @@ def show_discovery(population, discovery, fitted) -> None:
             copy = f"Lowest mean interest across the six dimensions · {profile.mean():.1f}/5"
         cards.append(
             f'<article class="profile" style="--cluster:{COLORS[index]}">'
-            f'<div class="profile-title"><span class="profile-icon" aria-hidden="true">{icon}</span>'
-            f'{SEGMENTS[index]}</div><h4>{persona}</h4><p>{description}</p>'
+            f'<h4 class="profile-title"><span class="profile-icon" aria-hidden="true">{icon}</span>'
+            f'{SEGMENTS[index]}</h4><p>{description}</p>'
             f'<p><strong>Survey profile</strong> · {copy}</p></article>'
         )
     st.html(f'<div class="persona-grid">{"".join(cards)}</div>')
@@ -397,7 +403,7 @@ def confusion_chart(fitted) -> None:
                        where=row_totals != 0)
     figure = go.Figure(go.Heatmap(
         x=SEGMENT_SHORT, y=SEGMENT_SHORT, z=shares, customdata=fitted.confusion,
-        zmin=0, zmax=1, xgap=3, ygap=3, showscale=False, colorscale=HEAT_SCALE,
+        zmin=0, zmax=1, xgap=3, ygap=3, showscale=False, colorscale=CONFUSION_SCALE,
         hovertemplate="Survey: %{y}<br>Predicted: %{x}<br>%{z:.1%} · %{customdata:,} people<extra></extra>",
     ))
     for row, survey_segment in enumerate(SEGMENT_SHORT):
@@ -460,16 +466,17 @@ def threshold_chart(probabilities, membership, threshold, current) -> None:
     heading("Precision and coverage by threshold", "Held-out survey respondents · hover to inspect the trade-off", icon="&#128200;")
     curve = threshold_curve(probabilities, membership)
     figure = go.Figure()
-    for label, color, dash in (("Precision", TEAL, "solid"), ("Coverage", NAVY, "dash")):
+    for label, dash in (("Precision", "solid"), ("Coverage", "dash")):
         figure.add_scatter(
             x=curve["Threshold"], y=curve[label], mode="lines", name=label,
-            line=dict(color=color, width=2.7, dash=dash),
+            line=dict(color=ACTIVATION_PLUM, width=2.7, dash=dash),
             hovertemplate=f"{label}: %{{y:.1%}}<extra></extra>",
         )
-    figure.add_vline(x=threshold, line_width=1.3, line_color="#8496a5", line_dash="dot")
+    figure.add_vline(x=threshold, line_width=1.3, line_color=ACTIVATION_PLUM, line_dash="dot", opacity=0.55)
     figure.add_scatter(
         x=[threshold, threshold], y=[current.precision, current.coverage], mode="markers",
-        marker=dict(color=[TEAL, NAVY], size=9, line=dict(color="#ffffff", width=1.5)),
+        marker=dict(color=ACTIVATION_PLUM, symbol=["circle", "diamond"], size=9,
+                    line=dict(color="#ffffff", width=1.5)),
         hoverinfo="skip", showlegend=False,
     )
     figure.update_xaxes(title="Minimum segment probability", tickformat=".0%", range=[0, 1])
