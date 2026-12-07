@@ -96,9 +96,11 @@ PAGE_STYLE = """
 }
 .st-key-view_1, body:has(.workspace-view-1) {
     --view-accent: #28569b; --view-tint: #f2f7ff; --view-border: #cfdef3;
+    --slider-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='tint' x='-25%25' y='-500%25' width='150%25' height='1100%25'%3E%3CfeFlood flood-color='%2328569b'/%3E%3CfeComposite in2='SourceAlpha' operator='in'/%3E%3C/filter%3E%3C/svg%3E#tint");
 }
 .st-key-view_2, body:has(.workspace-view-2) {
     --view-accent: #794878; --view-tint: #fbf5fb; --view-border: #ead7e8;
+    --slider-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='tint' x='-25%25' y='-500%25' width='150%25' height='1100%25'%3E%3CfeFlood flood-color='%23794878'/%3E%3CfeComposite in2='SourceAlpha' operator='in'/%3E%3C/filter%3E%3C/svg%3E#tint");
 }
 .st-key-workflow-nav button[data-testid="stBaseButton-primary"],
 .st-key-workflow-nav [class*="st-key-view_"] button:hover {
@@ -144,14 +146,13 @@ PAGE_STYLE = """
 }
 .st-key-workspace [data-testid="stSelectbox"] [data-baseweb="select"] svg { color: var(--view-accent); }
 @media (forced-colors: none) {
+    /* Tint the native gradient while preserving its live fill and unfilled track opacity. */
     .st-key-workspace [data-baseweb="slider"] div:has(> [role="slider"]) {
-        filter: url(#workflow-slider-accent);
+        filter: var(--slider-tint, none);
     }
     .st-key-workspace [data-baseweb="slider"] [role="slider"] { background-color: var(--view-accent); }
     .st-key-workspace [data-testid="stSliderThumbValue"] { color: var(--view-accent); }
 }
-.slider-filter { position: absolute; width: 0; height: 0; }
-.slider-filter feFlood { flood-color: var(--view-accent); }
 /* Streamlit renders the open options outside the workspace. */
 [data-testid="stSelectboxVirtualDropdown"] { background: var(--view-tint); }
 [data-testid="stSelectboxVirtualDropdown"] [role="option"]:is(:hover, [aria-selected="true"]) {
@@ -221,13 +222,6 @@ PAGE_STYLE = """
     .st-key-workflow-nav [data-testid="stVerticalBlock"] { gap: .72rem; }
 }
 </style>
-<!-- Recolor the native slider while preserving its live fill and the unfilled track's opacity. -->
-<svg class="slider-filter" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <filter id="workflow-slider-accent" x="-25%" y="-400%" width="150%" height="900%">
-        <feFlood />
-        <feComposite in2="SourceAlpha" operator="in" />
-    </filter>
-</svg>
 """
 
 
