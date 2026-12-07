@@ -10,7 +10,6 @@ from modeling import (
     DEFAULT_THRESHOLD,
     HIGH_SIGNAL,
     LOW_SIGNAL,
-    SEGMENT_SHORT,
     SEGMENTS,
     SURVEY_COLUMNS,
     behavior_features,
@@ -296,7 +295,7 @@ def survey_heatmap(discovery) -> None:
         x=HEAT_LABELS, y=SEGMENTS, z=discovery.profiles, zmin=1, zmax=5,
         colorscale=HEAT_SCALE, xgap=3, ygap=3, showscale=False,
         customdata=np.broadcast_to(SURVEY_COLUMNS, discovery.profiles.shape),
-        hovertemplate="%{y}<br>%{customdata}: %{z:.2f} out of 5<extra></extra>",
+        hovertemplate="<b>%{y}</b><br>%{customdata}: %{z:.2f} out of 5<extra></extra>",
     ))
     for row, name in enumerate(SEGMENTS):
         for column, dimension in enumerate(HEAT_LABELS):
@@ -316,24 +315,25 @@ def cluster_sizes(discovery) -> None:
         x=discovery.discovery_sizes, y=SEGMENTS, orientation="h",
         marker_color=COLORS, text=[f"{size:,}" for size in discovery.discovery_sizes],
         textposition="outside", cliponaxis=False,
-        hovertemplate="%{y}<br>%{x:,} people<extra></extra>",
+        hovertemplate="<b>%{y}</b><br>%{x:,} people<extra></extra>",
     ))
     figure.update_xaxes(visible=False, range=[0, discovery.discovery_sizes.max() * 1.23])
-    figure.update_yaxes(autorange="reversed")
+    figure.update_yaxes(autorange="reversed", tickfont_weight=700)
     chart(figure, "cluster_sizes", 208)
 
 
 def projection_chart(key, coordinates, explained, labels, ids) -> None:
     figure = go.Figure()
-    for segment, color in enumerate(COLORS):
+    for segment, (name, color) in enumerate(zip(SEGMENTS, COLORS)):
         mask = labels == segment
         figure.add_scatter(
             x=coordinates[mask, 0], y=coordinates[mask, 1], mode="markers",
-            marker=dict(size=6, color=color, opacity=0.53), name=SEGMENT_SHORT[segment],
-            customdata=ids[mask], hovertemplate=f"{SEGMENTS[segment]}<br>%{{customdata}}<extra></extra>",
+            marker=dict(size=6, color=color, opacity=0.53), name=name,
+            customdata=ids[mask], hovertemplate="<b>%{fullData.name}</b><br>%{customdata}<extra></extra>",
         )
     figure.update_xaxes(title=f"PC1 ({explained[0]:.0%})")
     figure.update_yaxes(title=f"PC2 ({explained[1]:.0%})")
+    figure.update_layout(legend_font_weight=700)
     chart(figure, key, 295, margin=dict(l=6, r=12, t=31, b=9))
 
 
@@ -404,18 +404,18 @@ def confusion_chart(fitted) -> None:
     shares = np.divide(fitted.confusion, row_totals, out=np.zeros_like(fitted.confusion, dtype=float),
                        where=row_totals != 0)
     figure = go.Figure(go.Heatmap(
-        x=SEGMENT_SHORT, y=SEGMENT_SHORT, z=shares, customdata=fitted.confusion,
+        x=SEGMENTS, y=SEGMENTS, z=shares, customdata=fitted.confusion,
         zmin=0, zmax=1, xgap=3, ygap=3, showscale=False, colorscale=CONFUSION_SCALE,
-        hovertemplate="Survey: %{y}<br>Predicted: %{x}<br>%{z:.1%} · %{customdata:,} people<extra></extra>",
+        hovertemplate="Survey: <b>%{y}</b><br>Predicted: <b>%{x}</b><br>%{z:.1%} · %{customdata:,} people<extra></extra>",
     ))
-    for row, survey_segment in enumerate(SEGMENT_SHORT):
-        for column, prediction in enumerate(SEGMENT_SHORT):
+    for row, survey_segment in enumerate(SEGMENTS):
+        for column, prediction in enumerate(SEGMENTS):
             share = shares[row, column]
             figure.add_annotation(x=prediction, y=survey_segment, text=f"{share:.0%}", showarrow=False,
                                   font=dict(color="#ffffff" if share >= 0.775 else NAVY, size=12))
-    figure.update_xaxes(title="Predicted segment")
-    figure.update_yaxes(title="Survey-derived segment", autorange="reversed")
-    chart(figure, "confusion", 255)
+    figure.update_xaxes(title="Predicted segment", tickfont_size=11, tickfont_weight=700, tickangle=-35)
+    figure.update_yaxes(title="Survey-derived segment", autorange="reversed", tickfont_size=11, tickfont_weight=700)
+    chart(figure, "confusion", 285)
 
 
 def probability_chart(population, fitted) -> None:
@@ -426,10 +426,11 @@ def probability_chart(population, fitted) -> None:
         figure.add_bar(
             x=fitted.nonrespondent_probabilities[:len(ids), segment], y=ids, orientation="h",
             marker_color=color, name=SEGMENTS[segment],
-            hovertemplate="%{y}<br>%{fullData.name}: %{x:.1%}<extra></extra>",
+            hovertemplate="%{y}<br><b>%{fullData.name}</b>: %{x:.1%}<extra></extra>",
         )
     figure.update_xaxes(tickformat=".0%", range=[0, 1], title="Estimated segment probability")
     figure.update_yaxes(autorange="reversed")
+    figure.update_layout(legend_font_weight=700)
     chart(figure, "scoring_probabilities", 245, barmode="stack", margin=dict(l=5, r=14, t=37, b=8))
 
 
