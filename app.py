@@ -157,7 +157,15 @@ PAGE_STYLE = """
 .strategy p { margin: 0; color: #334d62; font-size: .87rem; }
 .strategy p + p { margin-top: .68rem; }
 .profile, .strategy, .takeaway { text-align: center; }
-[data-testid="stMetric"] [data-testid="stMetricLabel"] { justify-content: center; text-align: center; }
+[data-testid="stMetric"] [data-testid="stMetricLabel"] {
+    position: relative; display: block; width: 100%; text-align: center;
+}
+[data-testid="stMetricLabel"] > div:first-child { width: 100%; }
+[data-testid="stMetricLabel"] p { text-align: center; white-space: normal; }
+[data-testid="stMetricLabel"]:has([data-testid="stTooltipIcon"]) { padding-inline: 1.35rem; }
+[data-testid="stMetricLabel"] > label:has([data-testid="stTooltipIcon"]) {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: auto; margin: 0;
+}
 [data-testid="stMetricValue"] { text-align: center; }
 .performance-grid { overflow-x: auto; border: 1px solid var(--rule); border-radius: .65rem; }
 .performance-grid table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
