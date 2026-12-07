@@ -91,13 +91,13 @@ PAGE_STYLE = """
     justify-content: flex-start; text-align: left; height: 3.65rem;
     color: var(--view-accent); background: var(--view-tint); border-color: var(--view-border);
 }
-.st-key-view_0, .st-key-workspace:has(.workspace-view-0) {
+.st-key-view_0, .workflow-tip-0, .st-key-workspace:has(.workspace-view-0) {
     --view-accent: #086c62; --view-tint: #f0faf7; --view-border: #c5e5de;
 }
-.st-key-view_1, .st-key-workspace:has(.workspace-view-1) {
+.st-key-view_1, .workflow-tip-1, .st-key-workspace:has(.workspace-view-1) {
     --view-accent: #28569b; --view-tint: #f2f7ff; --view-border: #cfdef3;
 }
-.st-key-view_2, .st-key-workspace:has(.workspace-view-2) {
+.st-key-view_2, .workflow-tip-2, .st-key-workspace:has(.workspace-view-2) {
     --view-accent: #794878; --view-tint: #fbf5fb; --view-border: #ead7e8;
 }
 .st-key-workflow-nav button[data-testid="stBaseButton-primary"],
@@ -105,9 +105,9 @@ PAGE_STYLE = """
     color: white; background: var(--view-accent); border-color: var(--view-accent);
 }
 .st-key-workflow-nav > [data-testid="stElementContainer"]:has(.workflow-tip) { margin-top: auto; }
-.workflow-tip { padding: .78rem; border: 1px solid #d1e7e4; border-radius: .65rem;
-    background: linear-gradient(145deg, #e8f5f2, #f5f9fb); color: var(--navy); }
-.workflow-tip h3 { font-size: .84rem; padding: 0; margin: .25rem 0; }
+.workflow-tip { padding: .78rem; border: 1px solid var(--view-border); border-radius: .65rem;
+    background: var(--view-tint); color: var(--navy); }
+.workflow-tip h3 { font-size: .84rem; padding: 0; margin: .25rem 0; color: var(--view-accent); }
 .workflow-tip p { color: var(--muted); font-size: .79rem; line-height: 1.4; margin: 0; }
 .st-key-workspace { gap: var(--pane-gap); }
 .st-key-workspace:has([class*="workspace-view-"]) {
@@ -537,7 +537,7 @@ def main() -> None:
             )
         guide_title, guide_copy = VIEW_GUIDES[view]
         st.html(
-            f'<aside class="workflow-tip"><span aria-hidden="true">&#128161;</span>'
+            f'<aside class="workflow-tip workflow-tip-{view}"><span aria-hidden="true">&#128161;</span>'
             f'<h3>{guide_title}</h3><p>{guide_copy}</p></aside>'
         )
     with content, st.container(key="workspace"):
