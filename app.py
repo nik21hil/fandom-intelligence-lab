@@ -106,8 +106,10 @@ PAGE_STYLE = """
 }
 .st-key-workflow-nav > [data-testid="stElementContainer"]:has(.workflow-tip) { margin-top: auto; }
 .workflow-tip { padding: .78rem; border: 1px solid var(--view-border); border-radius: .65rem;
-    background: var(--view-tint); color: var(--navy); }
-.workflow-tip h3 { font-size: .84rem; padding: 0; margin: .25rem 0; color: var(--view-accent); }
+    height: 8rem; overflow-y: auto; background: var(--view-tint); color: var(--navy); }
+.workflow-tip h3 { display: flex; align-items: center; gap: .4rem;
+    font-size: .84rem; padding: 0; margin: 0 0 .45rem; color: var(--view-accent); }
+.workflow-tip h3 span { flex: none; }
 .workflow-tip p { color: var(--muted); font-size: .79rem; line-height: 1.4; margin: 0; }
 .st-key-workspace { gap: var(--pane-gap); }
 .st-key-workspace:has([class*="workspace-view-"]) {
@@ -134,8 +136,8 @@ PAGE_STYLE = """
 .workflow-title { padding: 0; color: #ffffff; }
 .st-key-workspace .section-label, .st-key-workspace .sub-label { text-align: center; }
 .st-key-workspace .section-label { font-size: 1.13rem; }
-.takeaway { border-left: 3px solid var(--teal); background: #edf8f5; border-radius: .12rem .5rem .5rem .12rem;
-    padding: .62rem .84rem; color: #154a47; font-size: .94rem; line-height: 1.35; }
+.takeaway { background: var(--view-accent); border-radius: .55rem;
+    padding: .62rem .84rem; color: #fff; font-size: .94rem; line-height: 1.35; }
 .split-note { margin: 0; color: var(--muted); font-size: .83rem; }
 .split-note strong { color: var(--navy); }
 .section-label { color: var(--navy); font-size: 1rem; font-weight: 730; margin: 0; }
@@ -537,8 +539,8 @@ def main() -> None:
             )
         guide_title, guide_copy = VIEW_GUIDES[view]
         st.html(
-            f'<aside class="workflow-tip workflow-tip-{view}"><span aria-hidden="true">&#128161;</span>'
-            f'<h3>{guide_title}</h3><p>{guide_copy}</p></aside>'
+            f'<aside class="workflow-tip workflow-tip-{view}">'
+            f'<h3><span aria-hidden="true">&#128161;</span>{guide_title}</h3><p>{guide_copy}</p></aside>'
         )
     with content, st.container(key="workspace"):
         with st.container(key="workspace-toolbar"):
