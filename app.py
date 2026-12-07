@@ -231,11 +231,12 @@ def chart(figure: go.Figure, key: str, height: int, **layout) -> None:
     defaults = dict(
         height=height,
         margin=dict(l=5, r=10, t=10, b=10),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, Arial, sans-serif", size=12, color=NAVY),
         hoverlabel=dict(bgcolor="#ffffff", font_color=NAVY),
-        legend=dict(orientation="h", x=0, y=1.08, yanchor="bottom", font_size=11, title_text=""),
+        legend=dict(orientation="h", x=0.5, xanchor="center", y=1.08, yanchor="bottom",
+                    font_size=11, title_text=""),
     )
     figure.update_layout(**(defaults | layout))
     figure.update_xaxes(gridcolor=GRID, zerolinecolor=GRID, automargin=True)
