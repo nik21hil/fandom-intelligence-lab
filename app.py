@@ -49,10 +49,17 @@ VIEWS = (
 )
 VIEW_TITLES = ("Audience discovery", "Behavioral prediction", "Audience activation")
 VIEW_ICONS = ("&#128269;", "&#128200;", "&#127919;")
+VIEW_GUIDES = (
+    ("Compare the segments", "Use the heatmap for survey differences, then scroll to see how those groups overlap in behavior space."),
+    ("Try both signal presets", "Compare holdout macro-F1 with survey agreement as you move between Low signal and High signal."),
+    ("Explore the cutoff", "Choose an audience and raise the minimum probability. Watch how precision and the number selected change."),
+)
 
 PAGE_STYLE = """
 <style>
-:root { --navy: #13273d; --muted: #50657a; --teal: #087f76; --rule: #dce7ed; }
+:root { --navy: #13273d; --muted: #50657a; --teal: #087f76; --rule: #dce7ed;
+    --workspace-height: clamp(270px, calc(100dvh - 355px), 680px); --pane-padding: .75rem;
+    --toolbar-height: 2.75rem; --pane-gap: .65rem; }
 [data-testid="stAppViewContainer"] { background: #eef4f8; }
 [data-testid="stHeader"] { background: #ffffff; }
 .block-container { max-width: 1380px; padding: 3.0rem 2.4rem 2rem; }
@@ -74,13 +81,22 @@ PAGE_STYLE = """
     color: #24435b; font-size: .84rem; font-weight: 650; }
 .steps span[aria-hidden] { color: var(--teal); font-size: 1rem; }
 .st-key-masthead [data-testid="stVerticalBlock"], .st-key-steps [data-testid="stVerticalBlock"] { gap: .4rem; }
-.st-key-workflow-nav { padding: .9rem; background: #ffffff; border: 1px solid var(--rule); border-radius: .85rem;
-    box-shadow: 0 6px 20px #19334c0c; }
-.st-key-workflow-nav button { justify-content: flex-start; text-align: left; min-height: 2.65rem; }
-.st-key-workspace { padding: .8rem; border: 1px solid var(--rule); border-radius: .85rem;
+.st-key-workflow-nav, .st-key-workspace { padding: var(--pane-padding); border: 1px solid var(--rule); border-radius: .85rem;
     background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
+.st-key-workflow-nav { height: calc(var(--workspace-height) + var(--toolbar-height) + var(--pane-gap) + 2 * var(--pane-padding) + 2px);
+    overflow-y: auto; gap: .65rem; }
+.st-key-workflow-nav .section-label { display: flex; align-items: center; justify-content: center; }
+.st-key-workflow-nav button { justify-content: flex-start; text-align: left; height: 3.65rem; }
+.st-key-workflow-nav > [data-testid="stElementContainer"]:has(.workflow-tip) { margin-top: auto; }
+.workflow-tip { padding: .78rem; border: 1px solid #d1e7e4; border-radius: .65rem;
+    background: linear-gradient(145deg, #e8f5f2, #f5f9fb); color: var(--navy); }
+.workflow-tip h3 { font-size: .84rem; padding: 0; margin: .25rem 0; }
+.workflow-tip p { color: var(--muted); font-size: .79rem; line-height: 1.4; margin: 0; }
+.st-key-workspace { gap: var(--pane-gap); }
+.st-key-workspace-toolbar { position: relative; justify-content: center; height: var(--toolbar-height);
+    flex-basis: var(--toolbar-height); }
+.st-key-workspace-toolbar .st-key-reset_view { position: absolute; top: 50%; right: 0; transform: translateY(-50%); width: fit-content; }
 .st-key-workspace div:has(> [class*="st-key-view_body_"]) {
-    --workspace-height: clamp(270px, calc(100dvh - 355px), 680px);
     height: var(--workspace-height) !important;
     flex-basis: var(--workspace-height) !important;
 }
@@ -91,7 +107,10 @@ PAGE_STYLE = """
 }
 .section-icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem;
     margin-right: .42rem; background: #e7f4f2; color: #085c53; border-radius: .5rem; font-size: .93rem; }
-.workspace-title { color: var(--navy); font-size: 1.28rem; margin: 0; padding: 0; }
+.workspace-title { color: var(--navy); font-size: clamp(1.15rem, 2vw, 1.65rem); margin: 0;
+    padding: 0 7.5rem; text-align: center; letter-spacing: -.025em; }
+.st-key-workspace .section-label, .st-key-workspace .sub-label { text-align: center; }
+.st-key-workspace .section-label { font-size: 1.13rem; }
 .takeaway { border-left: 3px solid var(--teal); background: #edf8f5; border-radius: .12rem .5rem .5rem .12rem;
     padding: .62rem .84rem; color: #154a47; font-size: .94rem; line-height: 1.35; }
 .split-note { margin: 0; color: var(--muted); font-size: .83rem; }
@@ -115,7 +134,22 @@ PAGE_STYLE = """
 .strategy h4 { margin: .15rem 0 .32rem; padding: 0; color: var(--navy); font-size: 1.01rem; }
 .strategy p { margin: 0; color: #334d62; font-size: .87rem; }
 .strategy p + p { margin-top: .68rem; }
+.profile, .strategy, .takeaway { text-align: center; }
+[data-testid="stMetric"] [data-testid="stMetricLabel"] { justify-content: center; text-align: center; }
+[data-testid="stMetricValue"] { text-align: center; }
+.performance-grid { overflow-x: auto; border: 1px solid var(--rule); border-radius: .65rem; }
+.performance-grid table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.performance-grid th, .performance-grid td { text-align: center; padding: .6rem .45rem; border-bottom: 1px solid var(--rule); }
+.performance-grid th { background: #eaf4f4; color: #174d49; }
+.performance-grid tbody tr:nth-child(even) { background: #f5f8fb; }
+.performance-grid tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 900px) { .block-container { padding-left: 1.15rem; padding-right: 1.15rem; } }
+@media (max-width: 640px) {
+    .st-key-workflow-nav { height: auto; }
+    .st-key-workspace-toolbar { height: auto; flex-basis: auto; }
+    .st-key-workspace-toolbar .st-key-reset_view { position: static; transform: none; align-self: center; }
+    .workspace-title { padding: 0; }
+}
 @media (max-width: 550px) { .synthetic-banner { left: 1rem; transform: none;
     max-width: calc(100% - 8rem); font-size: .67rem; } }
 @media (max-height: 800px) {
@@ -350,10 +384,8 @@ def show_prediction(population, discovery, fitted) -> None:
         confusion_chart(fitted)
     with right:
         heading("Performance by segment", f"{len(population.evaluation):,} held-out survey respondents · Seed {DEFAULT_SEED}")
-        st.dataframe(
-            fitted.per_class, hide_index=True, height=179, width="stretch",
-            column_config={name: st.column_config.NumberColumn(format="%.2f") for name in ("Precision", "Recall", "F1")},
-        )
+        table = fitted.per_class.to_html(index=False, border=0, float_format="{:.2f}".format)
+        st.html(f'<div class="performance-grid">{table}</div>')
         st.caption("Macro-F1 weights each segment equally. The baseline always predicts the largest training segment.")
     probability_chart(population, fitted)
 
@@ -462,6 +494,7 @@ def main() -> None:
         behavior_run(DEFAULT_SEED, preset)
     fitted = behavior_run(DEFAULT_SEED, round(st.session_state.signal, 2))
     navigation, content = st.columns([1, 4], gap="medium")
+    view = st.session_state.view
     with navigation, st.container(key="workflow-nav"):
         heading("Workflow", icon="&#x25C7;")
         for index, (label, icon) in enumerate(VIEWS):
@@ -470,15 +503,18 @@ def main() -> None:
                 type="primary" if st.session_state.view == index else "secondary",
                 on_click=st.session_state.__setitem__, args=("view", index),
             )
-    view = st.session_state.view
+        guide_title, guide_copy = VIEW_GUIDES[view]
+        st.html(
+            f'<aside class="workflow-tip"><span aria-hidden="true">&#128161;</span>'
+            f'<h3>{guide_title}</h3><p>{guide_copy}</p></aside>'
+        )
     with content, st.container(key="workspace"):
-        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        with st.container(key="workspace-toolbar"):
             st.html(
                 f'<h2 class="workspace-title"><span class="section-icon" aria-hidden="true">'
                 f'{VIEW_ICONS[view]}</span>{VIEW_TITLES[view]}</h2>',
-                width="content",
             )
-            st.button("Reset view", icon=":material/restart_alt:", on_click=reset_view)
+            st.button("Reset view", key="reset_view", icon=":material/restart_alt:", on_click=reset_view)
         with st.container(height=500, border=True, key=f"view_body_{view}_{st.session_state.view_revision}"):
             view_renderer = (show_discovery, show_prediction, show_activation)[view]
             view_renderer(population, discovery, fitted)
