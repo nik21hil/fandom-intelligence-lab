@@ -85,14 +85,34 @@ PAGE_STYLE = """
     background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
 .st-key-workflow-nav { min-height: calc(var(--workspace-height) + var(--toolbar-height) + var(--pane-gap) + 2 * var(--pane-padding) + 2px);
     overflow-y: auto; gap: .65rem; }
-.st-key-workflow-nav .section-label { display: flex; align-items: center; justify-content: center; }
-.st-key-workflow-nav button { justify-content: flex-start; text-align: left; height: 3.65rem; }
+.workflow-title { display: flex; align-items: center; justify-content: center; height: var(--toolbar-height); }
+.st-key-workflow-nav [class*="st-key-view_"] button {
+    justify-content: flex-start; text-align: left; height: 3.65rem;
+    color: var(--view-accent); background: var(--view-tint); border-color: var(--view-border);
+}
+.st-key-view_0, .st-key-workspace:has(.workspace-view-0) {
+    --view-accent: #086c62; --view-tint: #f0faf7; --view-border: #c5e5de;
+}
+.st-key-view_1, .st-key-workspace:has(.workspace-view-1) {
+    --view-accent: #28569b; --view-tint: #f2f7ff; --view-border: #cfdef3;
+}
+.st-key-view_2, .st-key-workspace:has(.workspace-view-2) {
+    --view-accent: #794878; --view-tint: #fbf5fb; --view-border: #ead7e8;
+}
+.st-key-workflow-nav button[data-testid="stBaseButton-primary"],
+.st-key-workflow-nav [class*="st-key-view_"] button:hover {
+    color: white; background: var(--view-accent); border-color: var(--view-accent);
+}
 .st-key-workflow-nav > [data-testid="stElementContainer"]:has(.workflow-tip) { margin-top: auto; }
 .workflow-tip { padding: .78rem; border: 1px solid #d1e7e4; border-radius: .65rem;
     background: linear-gradient(145deg, #e8f5f2, #f5f9fb); color: var(--navy); }
 .workflow-tip h3 { font-size: .84rem; padding: 0; margin: .25rem 0; }
 .workflow-tip p { color: var(--muted); font-size: .79rem; line-height: 1.4; margin: 0; }
 .st-key-workspace { gap: var(--pane-gap); }
+.st-key-workspace:has([class*="workspace-view-"]) {
+    background: var(--view-tint); border-color: var(--view-border);
+}
+.st-key-workspace .workspace-title { color: var(--view-accent); }
 .st-key-workspace-toolbar { position: relative; justify-content: center; height: var(--toolbar-height);
     flex-basis: var(--toolbar-height); }
 .st-key-workspace-toolbar .st-key-reset_view { position: absolute; top: 50%; right: 0; transform: translateY(-50%); width: fit-content; }
@@ -107,8 +127,10 @@ PAGE_STYLE = """
 }
 .section-icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem;
     margin-right: .42rem; background: #e7f4f2; color: #085c53; border-radius: .5rem; font-size: .93rem; }
-.workspace-title { color: var(--navy); font-size: clamp(1.15rem, 2vw, 1.65rem); margin: 0;
-    padding: 0 7.5rem; text-align: center; letter-spacing: -.025em; }
+.workspace-title, .workflow-title { color: var(--navy); font-size: clamp(1.15rem, 2vw, 1.65rem);
+    margin: 0; text-align: center; letter-spacing: -.025em; }
+.workspace-title { padding: 0 7.5rem; }
+.workflow-title { padding: 0; }
 .st-key-workspace .section-label, .st-key-workspace .sub-label { text-align: center; }
 .st-key-workspace .section-label { font-size: 1.13rem; }
 .takeaway { border-left: 3px solid var(--teal); background: #edf8f5; border-radius: .12rem .5rem .5rem .12rem;
@@ -496,7 +518,7 @@ def main() -> None:
     navigation, content = st.columns([1, 4], gap="medium")
     view = st.session_state.view
     with navigation, st.container(key="workflow-nav"):
-        heading("Workflow", icon="&#x25C7;")
+        st.html('<h2 class="workflow-title"><span class="section-icon" aria-hidden="true">&#x25C7;</span>Workflow</h2>')
         for index, (label, icon) in enumerate(VIEWS):
             st.button(
                 label, icon=icon, key=f"view_{index}", width="stretch",
@@ -511,7 +533,7 @@ def main() -> None:
     with content, st.container(key="workspace"):
         with st.container(key="workspace-toolbar"):
             st.html(
-                f'<h2 class="workspace-title"><span class="section-icon" aria-hidden="true">'
+                f'<h2 class="workspace-title workspace-view-{view}"><span class="section-icon" aria-hidden="true">'
                 f'{VIEW_ICONS[view]}</span>{VIEW_TITLES[view]}</h2>',
             )
             st.button("Reset view", key="reset_view", icon=":material/restart_alt:", on_click=reset_view)
