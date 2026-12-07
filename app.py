@@ -47,11 +47,13 @@ VIEWS = (
     ("Predict at scale", ":material/monitoring:"),
     ("From prediction to decision", ":material/ads_click:"),
 )
+VIEW_TITLES = ("Audience discovery", "Behavioral prediction", "Audience activation")
+VIEW_ICONS = ("&#128269;", "&#128200;", "&#127919;")
 
 PAGE_STYLE = """
 <style>
 :root { --navy: #13273d; --muted: #50657a; --teal: #087f76; --rule: #dce7ed; }
-[data-testid="stAppViewContainer"] { background: #ffffff; }
+[data-testid="stAppViewContainer"] { background: #eef4f8; }
 [data-testid="stHeader"] { background: #ffffff; }
 .block-container { max-width: 1380px; padding: 3.0rem 2.4rem 2rem; }
 .synthetic-banner {
@@ -60,17 +62,26 @@ PAGE_STYLE = """
     padding: .26rem .76rem; background: #e9f6f3; border: 1px solid #c9e8e2; border-radius: .4rem;
     font-size: .78rem; font-weight: 700; letter-spacing: .025em; color: #085c53;
 }
-.masthead { padding: .10rem 0 .1rem; text-align: center; }
-.masthead h1 { color: var(--navy); font-size: clamp(2rem, 4.05vw, 3.65rem); font-weight: 760;
+.masthead { text-align: center; padding: 1.15rem .8rem 1.2rem; border-radius: 1rem;
+    background: radial-gradient(ellipse at 12% 120%, #087f76 0%, transparent 48%),
+    radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d;
+    box-shadow: 0 9px 23px #19334c1e; }
+.masthead h1 { color: #ffffff; font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 760;
     letter-spacing: -.055em; line-height: 1.04; margin: 0 0 .34rem; padding: 0; }
-.masthead p { color: var(--muted); font-size: clamp(.94rem, 1.4vw, 1.12rem); margin: 0; }
+.masthead p { color: #e2edf4; font-size: clamp(.94rem, 1.4vw, 1.09rem); margin: 0; }
 .steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .8rem; padding: .58rem .85rem;
     background: #f3f8fa; border: 1px solid var(--rule); border-radius: .55rem;
     color: #24435b; font-size: .84rem; font-weight: 650; }
 .steps span[aria-hidden] { color: var(--teal); font-size: 1rem; }
 .st-key-masthead [data-testid="stVerticalBlock"], .st-key-steps [data-testid="stVerticalBlock"] { gap: .4rem; }
-.st-key-workflow-nav { padding: .85rem; background: #f3f8fa; border: 1px solid var(--rule); border-radius: .75rem; }
+.st-key-workflow-nav { padding: .9rem; background: #ffffff; border: 1px solid var(--rule); border-radius: .85rem;
+    box-shadow: 0 6px 20px #19334c0c; }
 .st-key-workflow-nav button { justify-content: flex-start; text-align: left; min-height: 2.65rem; }
+.st-key-workspace { padding: .8rem; border: 1px solid var(--rule); border-radius: .85rem;
+    background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
+.section-icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem;
+    margin-right: .42rem; background: #e7f4f2; color: #085c53; border-radius: .5rem; font-size: .93rem; }
+.workspace-title { color: var(--navy); font-size: 1.28rem; margin: 0; padding: 0; }
 .takeaway { border-left: 3px solid var(--teal); background: #edf8f5; border-radius: .12rem .5rem .5rem .12rem;
     padding: .62rem .84rem; color: #154a47; font-size: .94rem; line-height: 1.35; }
 .split-note { margin: 0; color: var(--muted); font-size: .83rem; }
@@ -78,8 +89,8 @@ PAGE_STYLE = """
 .section-label { color: var(--navy); font-size: 1rem; font-weight: 730; margin: 0; }
 .sub-label { color: var(--muted); font-size: .80rem; margin: .13rem 0 0; }
 .persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .65rem; }
-.profile { border: 1px solid var(--rule); border-top: 3px solid var(--cluster); border-radius: .52rem;
-    padding: .72rem .8rem; background: #fff; }
+.profile { border: 1px solid var(--rule); border-top: 3px solid var(--cluster); border-radius: .65rem;
+    padding: .72rem .8rem; background: linear-gradient(140deg, color-mix(in srgb, var(--cluster) 10%, white), white 65%); }
 .profile-title { color: var(--navy); font-size: .90rem; font-weight: 730; }
 .profile-icon { display: inline-grid; place-items: center; width: 2rem; height: 2rem;
     border-radius: .5rem; background: #f3f8fa; margin-right: .35rem; }
@@ -123,16 +134,19 @@ def set_signal(signal: float) -> None:
     st.session_state.signal = signal
 
 
-def reset_demo() -> None:
-    st.session_state.view = 0
-    st.session_state.signal = DEFAULT_SIGNAL
-    st.session_state.segment = SEGMENTS[1]
-    st.session_state.threshold = DEFAULT_THRESHOLD
+def reset_view() -> None:
+    if st.session_state.view == 1:
+        st.session_state.signal = DEFAULT_SIGNAL
+    elif st.session_state.view == 2:
+        st.session_state.segment = SEGMENTS[1]
+        st.session_state.threshold = DEFAULT_THRESHOLD
+    st.session_state.view_revision += 1
 
 
-def heading(title: str, subtitle: str = "") -> None:
+def heading(title: str, subtitle: str = "", *, icon: str = "") -> None:
     subtitle_html = f'<p class="sub-label">{subtitle}</p>' if subtitle else ""
-    st.html(f'<div><h3 class="section-label">{title}</h3>{subtitle_html}</div>')
+    icon_html = f'<span class="section-icon" aria-hidden="true">{icon}</span>' if icon else ""
+    st.html(f'<div><h3 class="section-label">{icon_html}{title}</h3>{subtitle_html}</div>')
 
 
 def takeaway(message: str) -> None:
@@ -159,7 +173,7 @@ def chart(figure: go.Figure, key: str, height: int, **layout) -> None:
 
 
 def survey_heatmap(discovery) -> None:
-    heading("Survey profile heatmap", "Mean response within each discovery group · 1–5 scale")
+    heading("Survey profile heatmap", "Mean response within each discovery group · 1–5 scale", icon="&#x25A6;")
     figure = go.Figure(go.Heatmap(
         x=HEAT_LABELS, y=SEGMENTS, z=discovery.profiles, zmin=1, zmax=5,
         colorscale=HEAT_SCALE, xgap=3, ygap=3, showscale=False,
@@ -179,7 +193,7 @@ def survey_heatmap(discovery) -> None:
 
 
 def cluster_sizes(discovery) -> None:
-    heading("Discovery group sizes", "People assigned by the survey clustering model")
+    heading("Discovery group sizes", "People assigned by the survey clustering model", icon="&#128202;")
     figure = go.Figure(go.Bar(
         x=discovery.discovery_sizes, y=SEGMENT_SHORT, orientation="h",
         marker_color=COLORS, text=[f"{size:,}" for size in discovery.discovery_sizes],
@@ -216,7 +230,7 @@ def show_discovery(population, discovery, fitted) -> None:
     survey_heatmap(discovery)
     cluster_sizes(discovery)
 
-    heading("Audience personas", "These illustrative personas are creative interpretations of the survey clusters. Individual motivations can vary within each group.")
+    heading("Audience personas", "These illustrative personas are creative interpretations of the survey clusters. Individual motivations can vary within each group.", icon="&#128101;")
     cards = []
     for index, (icon, persona, description) in enumerate(PERSONAS):
         profile = discovery.profiles[index]
@@ -250,7 +264,7 @@ def show_discovery(population, discovery, fitted) -> None:
         "Each point represents the same holdout person across plots, colored by the survey-derived segment. "
         "ARI measures agreement beyond chance. PCA displays two dimensions of the original features."
     )
-    with st.expander("Synthetic data and model assumptions"):
+    with st.expander("Synthetic data and model assumptions", icon=":material/science:"):
         st.markdown(
             "The simulation uses a fictional entertainment franchise and four overlapping latent patterns "
             "with 35%, 30%, 22%, and 13% expected prevalence. Six noisy survey dimensions are rounded "
@@ -267,7 +281,7 @@ def show_discovery(population, discovery, fitted) -> None:
 
 
 def confusion_chart(fitted) -> None:
-    heading("Where predictions land", "Row-normalized confusion matrix · holdout respondents")
+    heading("Where predictions land", "Row-normalized confusion matrix · holdout respondents", icon="&#x25A6;")
     row_totals = fitted.confusion.sum(axis=1, keepdims=True)
     shares = np.divide(fitted.confusion, row_totals, out=np.zeros_like(fitted.confusion, dtype=float),
                        where=row_totals != 0)
@@ -287,7 +301,7 @@ def confusion_chart(fitted) -> None:
 
 
 def probability_chart(population, fitted) -> None:
-    heading("Scores for people outside the survey", "First six scoring-only IDs · four estimated membership probabilities per person")
+    heading("Scores for people outside the survey", "First six scoring-only IDs · four estimated membership probabilities per person", icon="&#128202;")
     ids = population.ids[population.nonrespondents[:6]]
     figure = go.Figure()
     for segment, color in enumerate(COLORS):
@@ -335,7 +349,7 @@ def show_prediction(population, discovery, fitted) -> None:
 
 
 def threshold_chart(probabilities, membership, threshold, current) -> None:
-    heading("Precision and coverage by threshold", "Held-out survey respondents · hover to inspect the trade-off")
+    heading("Precision and coverage by threshold", "Held-out survey respondents · hover to inspect the trade-off", icon="&#128200;")
     curve = threshold_curve(probabilities, membership)
     figure = go.Figure()
     for label, color, dash in (("Precision", TEAL, "solid"), ("Coverage", NAVY, "dash")):
@@ -391,7 +405,7 @@ def show_activation(population, discovery, fitted) -> None:
         )
         st.caption("Use a randomized campaign experiment to measure incremental lift.")
 
-    with st.expander("Interpretation and responsible use"):
+    with st.expander("Interpretation and responsible use", icon=":material/policy:"):
         st.markdown(
             "**Sampling.** A real survey panel may systematically differ from the population being scored. "
             "Compare coverage and error patterns across relevant cohorts.\n\n"
@@ -409,7 +423,12 @@ def main() -> None:
     st.set_page_config(page_title="Fandom Intelligence Lab", layout="wide")
     st.html(PAGE_STYLE + '<div class="synthetic-banner">Illustrative synthetic data | Not production metrics</div>')
     if "view" not in st.session_state:
-        reset_demo()
+        st.session_state.view = 0
+        st.session_state.signal = DEFAULT_SIGNAL
+        st.session_state.segment = SEGMENTS[1]
+        st.session_state.threshold = DEFAULT_THRESHOLD
+    if "view_revision" not in st.session_state:
+        st.session_state.view_revision = 0
     # Keep widget values when their view is not rendered.
     for key in ("signal", "segment", "threshold"):
         st.session_state[key] = st.session_state[key]
@@ -432,23 +451,27 @@ def main() -> None:
     for preset in (DEFAULT_SIGNAL, LOW_SIGNAL, HIGH_SIGNAL):
         behavior_run(DEFAULT_SEED, preset)
     fitted = behavior_run(DEFAULT_SEED, round(st.session_state.signal, 2))
-    navigation, content = st.columns([1, 4], gap="large")
+    navigation, content = st.columns([1, 4], gap="medium")
     with navigation, st.container(key="workflow-nav"):
-        heading("Workflow")
+        heading("Workflow", icon="&#x25C7;")
         for index, (label, icon) in enumerate(VIEWS):
             st.button(
                 label, icon=icon, key=f"view_{index}", width="stretch",
                 type="primary" if st.session_state.view == index else "secondary",
                 on_click=st.session_state.__setitem__, args=("view", index),
             )
-        st.button("Reset demo", icon=":material/restart_alt:", on_click=reset_demo, width="stretch")
-    with content:
-        if st.session_state.view == 0:
-            show_discovery(population, discovery, fitted)
-        elif st.session_state.view == 1:
-            show_prediction(population, discovery, fitted)
-        else:
-            show_activation(population, discovery, fitted)
+    view = st.session_state.view
+    with content, st.container(key="workspace"):
+        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+            st.html(
+                f'<h2 class="workspace-title"><span class="section-icon" aria-hidden="true">'
+                f'{VIEW_ICONS[view]}</span>{VIEW_TITLES[view]}</h2>',
+                width="content",
+            )
+            st.button("Reset view", icon=":material/restart_alt:", on_click=reset_view)
+        with st.container(height=500, border=True, key=f"view_body_{view}_{st.session_state.view_revision}"):
+            view_renderer = (show_discovery, show_prediction, show_activation)[view]
+            view_renderer(population, discovery, fitted)
 
 
 if __name__ == "__main__":

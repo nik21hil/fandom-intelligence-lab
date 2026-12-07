@@ -62,12 +62,14 @@ class AppTests(unittest.TestCase):
         self.assertEqual(app.slider(key="threshold").value, 1.0)
         self.assertEqual(app.selectbox(key="segment").value, SEGMENTS[2])
 
-        next(entry for entry in app.button if entry.label == "Reset demo").click().run()
-        self.assert_app_healthy(app, 4)
-        app.button(key="view_2").click().run()
+        next(entry for entry in app.button if entry.label == "Reset view").click().run()
+        self.assert_app_healthy(app, 1)
         self.assertEqual(app.slider(key="threshold").value, DEFAULT_THRESHOLD)
         self.assertEqual(app.selectbox(key="segment").value, SEGMENTS[1])
         app.button(key="view_1").click().run()
+        self.assertEqual(app.slider(key="signal").value, 0.0)
+        next(entry for entry in app.button if entry.label == "Reset view").click().run()
+        self.assert_app_healthy(app, 2)
         self.assertEqual(app.slider(key="signal").value, DEFAULT_SIGNAL)
         self.assertEqual(self.metric(app, "Holdout macro-F1"), initial_f1)
 

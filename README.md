@@ -65,7 +65,7 @@ Record the app viewport at 1920×1080 or 1280×720. Use a clean browser window, 
 | 9–23 s | Hover over a survey heatmap cell and use the fitted profiles to explain how the survey defines prediction targets. |
 | 23–36 s | Go to **Predict at scale**. Click **Low signal** and point to holdout F1 and survey ARI. Click **High signal** before moving to activation. |
 | 36–49 s | Go to **From prediction to decision**, select **Story Enthusiasts**, and raise the threshold from 0.40 to 0.60. Point to the holdout precision and coverage, then to the separate scoring-only audience size. |
-| 49–60 s | Show the story-focused trailer hypothesis and the randomized experiment caveat. Click **Reset demo** after recording to restore the initial controls. |
+| 49-60 s | Scroll inside the activation pane to show the story-focused trailer hypothesis and the randomized experiment caveat. **Reset view** restores the current view's controls. |
 
 If the probability bars are central to your narration, scroll to them in **Predict at scale** before moving to the activation tab.
 
