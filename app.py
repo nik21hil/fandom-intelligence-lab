@@ -79,8 +79,12 @@ PAGE_STYLE = """
 .st-key-workflow-nav button { justify-content: flex-start; text-align: left; min-height: 2.65rem; }
 .st-key-workspace { padding: .8rem; border: 1px solid var(--rule); border-radius: .85rem;
     background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
-.st-key-workspace [class*="st-key-view_body_"] {
+.st-key-workspace div:has(> [class*="st-key-view_body_"]) {
     height: clamp(270px, calc(100dvh - 355px), 680px) !important;
+}
+.st-key-workspace [class*="st-key-view_body_"] {
+    height: 100% !important;
+    min-height: 0;
     overscroll-behavior-y: contain;
 }
 .section-icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem;
