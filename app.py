@@ -141,19 +141,19 @@ PAGE_STYLE = """
 .sub-label { color: var(--muted); font-size: .80rem; margin: .13rem 0 0; }
 .persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .65rem; }
 .profile { border: 1px solid var(--rule); border-top: 3px solid var(--cluster); border-radius: .65rem;
-    padding: .72rem .8rem; background: linear-gradient(140deg, color-mix(in srgb, var(--cluster) 10%, white), white 65%); }
+    padding: .72rem .8rem; background: transparent; }
 .profile-title { color: var(--navy); font-size: .90rem; font-weight: 730; }
 .profile-icon { display: inline-grid; place-items: center; width: 2rem; height: 2rem;
     border-radius: .5rem; background: #f3f8fa; margin-right: .35rem; }
-.profile h4 { font-size: .9rem; margin: .35rem 0 0; padding: 0; }
+.profile h4 { font-size: .9rem; font-weight: 700; margin: .35rem 0 0; padding: 0; }
 .profile p { color: var(--muted); font-size: .77rem; margin: .25rem 0 0; line-height: 1.28; }
 .profile strong { color: var(--navy); }
-[data-testid="stMetric"] { border: 1px solid var(--rule); border-radius: .62rem; background: #f9fbfc;
+[data-testid="stMetric"] { border: 1px solid var(--view-border, var(--rule)); border-radius: .62rem; background: transparent;
     padding: .65rem .85rem .56rem; min-height: 4.75rem; }
 [data-testid="stMetricValue"] { color: var(--navy); font-size: clamp(1.18rem, 2.2vw, 1.8rem); font-weight: 750; }
 [data-testid="stMetricLabel"] { color: var(--muted); }
-.strategy { background: #f4f8fa; border: 1px solid var(--rule); border-radius: .55rem; padding: .82rem 1rem; }
-.strategy h4 { margin: .15rem 0 .32rem; padding: 0; color: var(--navy); font-size: 1.01rem; }
+.strategy { background: transparent; border: 1px solid var(--view-border, var(--rule)); border-radius: .55rem; padding: .82rem 1rem; }
+.strategy h4 { margin: .15rem 0 .32rem; padding: 0; color: var(--navy); font-size: 1.01rem; font-weight: 700; }
 .strategy p { margin: 0; color: #334d62; font-size: .87rem; }
 .strategy p + p { margin-top: .68rem; }
 .profile, .strategy, .takeaway { text-align: center; }
@@ -161,7 +161,7 @@ PAGE_STYLE = """
     position: relative; display: block; width: 100%; text-align: center;
 }
 [data-testid="stMetricLabel"] > div:first-child { width: 100%; }
-[data-testid="stMetricLabel"] p { text-align: center; white-space: normal; }
+[data-testid="stMetricLabel"] p { text-align: center; white-space: normal; font-weight: 700; }
 [data-testid="stMetricLabel"]:has([data-testid="stTooltipIcon"]) { padding-inline: 1.35rem; }
 [data-testid="stMetricLabel"] > label:has([data-testid="stTooltipIcon"]) {
     position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: auto; margin: 0;
@@ -239,8 +239,8 @@ def chart(figure: go.Figure, key: str, height: int, **layout) -> None:
                     font_size=11, title_text=""),
     )
     figure.update_layout(**(defaults | layout))
-    figure.update_xaxes(gridcolor=GRID, zerolinecolor=GRID, automargin=True)
-    figure.update_yaxes(gridcolor=GRID, zerolinecolor=GRID, automargin=True)
+    figure.update_xaxes(gridcolor=GRID, zerolinecolor=GRID, automargin=True, title_font_weight=700)
+    figure.update_yaxes(gridcolor=GRID, zerolinecolor=GRID, automargin=True, title_font_weight=700)
     st.plotly_chart(
         figure, key=key, theme=None, use_container_width=True,
         config={"displaylogo": False, "displayModeBar": "hover", "scrollZoom": False},
