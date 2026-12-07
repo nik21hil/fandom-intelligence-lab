@@ -79,6 +79,10 @@ PAGE_STYLE = """
 .st-key-workflow-nav button { justify-content: flex-start; text-align: left; min-height: 2.65rem; }
 .st-key-workspace { padding: .8rem; border: 1px solid var(--rule); border-radius: .85rem;
     background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
+.st-key-workspace [class*="st-key-view_body_"] {
+    height: clamp(270px, calc(100dvh - 355px), 680px) !important;
+    overscroll-behavior-y: contain;
+}
 .section-icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem;
     margin-right: .42rem; background: #e7f4f2; color: #085c53; border-radius: .5rem; font-size: .93rem; }
 .workspace-title { color: var(--navy); font-size: 1.28rem; margin: 0; padding: 0; }
