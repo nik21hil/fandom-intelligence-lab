@@ -60,7 +60,7 @@ PAGE_STYLE = """
 :root { --navy: #13273d; --muted: #50657a; --teal: #087f76; --rule: #dce7ed;
     --workspace-height: clamp(270px, calc(100dvh - 355px), 680px); --pane-padding: .75rem;
     --toolbar-height: 2.75rem; --pane-gap: .65rem;
-    --header-background: radial-gradient(ellipse at 12% 120%, #087f76 0%, transparent 48%),
+    --header-background: radial-gradient(ellipse at 12% 120%, var(--teal) 0%, transparent 48%),
         radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d;
     --workflow-background: linear-gradient(#edf5fdcc, #edf5fdcc), var(--header-background);
     --workflow-border: #bdcedb; }
