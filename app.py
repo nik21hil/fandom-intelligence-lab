@@ -61,7 +61,9 @@ PAGE_STYLE = """
     --workspace-height: clamp(270px, calc(100dvh - 355px), 680px); --pane-padding: .75rem;
     --toolbar-height: 2.75rem; --pane-gap: .65rem;
     --header-background: radial-gradient(ellipse at 12% 120%, #087f76 0%, transparent 48%),
-        radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d; }
+        radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d;
+    --workflow-background: linear-gradient(#edf5fdcc, #edf5fdcc), var(--header-background);
+    --workflow-border: #bdcedb; }
 [data-testid="stAppViewContainer"] { background: #eef4f8; }
 [data-testid="stHeader"] { background: #ffffff; }
 .block-container { max-width: 1380px; padding: 3.0rem 2.4rem 2rem; }
@@ -78,14 +80,14 @@ PAGE_STYLE = """
     letter-spacing: -.055em; line-height: 1.04; margin: 0 0 .34rem; padding: 0; }
 .masthead p { color: #e2edf4; font-size: clamp(.94rem, 1.4vw, 1.09rem); margin: 0; }
 .steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .8rem; padding: .58rem .85rem;
-    background: #f3f8fa; border: 1px solid var(--rule); border-radius: .55rem;
+    background: var(--workflow-background); border: 1px solid var(--workflow-border); border-radius: .55rem;
     color: #24435b; font-size: .84rem; font-weight: 650; }
-.steps span[aria-hidden] { color: var(--teal); font-size: 1rem; }
+.steps span[aria-hidden] { color: #085c53; font-size: 1rem; }
 .st-key-masthead [data-testid="stVerticalBlock"], .st-key-steps [data-testid="stVerticalBlock"] { gap: .4rem; }
 .st-key-workflow-nav, .st-key-workspace { padding: var(--pane-padding); border: 1px solid var(--rule); border-radius: .85rem;
     background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
 .st-key-workflow-nav { min-height: calc(var(--workspace-height) + var(--toolbar-height) + var(--pane-gap) + 2 * var(--pane-padding) + 2px);
-    overflow-y: auto; gap: .65rem; background: var(--header-background); }
+    overflow-y: auto; gap: .65rem; background: var(--workflow-background); border-color: var(--workflow-border); }
 .workflow-title { display: flex; align-items: center; justify-content: center; height: var(--toolbar-height); }
 .st-key-workflow-nav [class*="st-key-view_"] button {
     justify-content: flex-start; text-align: left; height: 3.65rem;
@@ -164,7 +166,7 @@ PAGE_STYLE = """
 .workspace-title, .workflow-title { color: var(--navy); font-size: clamp(1.15rem, 2vw, 1.65rem);
     margin: 0; text-align: center; letter-spacing: -.025em; }
 .workspace-title { padding: 0 7.5rem; }
-.workflow-title { padding: 0; color: #ffffff; }
+.workflow-title { padding: 0; }
 .st-key-workspace .section-label, .st-key-workspace .sub-label { text-align: center; }
 .st-key-workspace .section-label { font-size: 1.13rem; }
 .takeaway { background: var(--view-accent); border-radius: .55rem;
