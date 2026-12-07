@@ -36,6 +36,18 @@ STRATEGIES = (
     ("Shared fan experience", "Test an invitation to a watch-along, fan discussion, or community event."),
 )
 
+PERSONAS = (
+    ("📺", "The occasional watcher", "Tunes in when a title catches their eye or someone recommends it."),
+    ("📖", "The story explorer", "Follows character arcs and looks for more of the fictional world."),
+    ("🧩", "The keepsake hunter", "Looks for collectible items with a connection to the franchise."),
+    ("👥", "The fan connector", "Enjoys sharing reactions and joining conversations or fan events."),
+)
+VIEWS = (
+    ("Discover what to predict", ":material/search:"),
+    ("Predict at scale", ":material/monitoring:"),
+    ("From prediction to decision", ":material/ads_click:"),
+)
+
 PAGE_STYLE = """
 <style>
 :root { --navy: #13273d; --muted: #50657a; --teal: #087f76; --rule: #dce7ed; }
@@ -48,26 +60,30 @@ PAGE_STYLE = """
     padding: .26rem .76rem; background: #e9f6f3; border: 1px solid #c9e8e2; border-radius: .4rem;
     font-size: .78rem; font-weight: 700; letter-spacing: .025em; color: #085c53;
 }
-.masthead { padding: .10rem 0 .1rem; }
+.masthead { padding: .10rem 0 .1rem; text-align: center; }
 .masthead h1 { color: var(--navy); font-size: clamp(2rem, 4.05vw, 3.65rem); font-weight: 760;
     letter-spacing: -.055em; line-height: 1.04; margin: 0 0 .34rem; padding: 0; }
 .masthead p { color: var(--muted); font-size: clamp(.94rem, 1.4vw, 1.12rem); margin: 0; }
-.steps { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .58rem .85rem;
+.steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .8rem; padding: .58rem .85rem;
     background: #f3f8fa; border: 1px solid var(--rule); border-radius: .55rem;
     color: #24435b; font-size: .84rem; font-weight: 650; }
 .steps span[aria-hidden] { color: var(--teal); font-size: 1rem; }
 .st-key-masthead [data-testid="stVerticalBlock"], .st-key-steps [data-testid="stVerticalBlock"] { gap: .4rem; }
-[data-testid="stTabs"] [role="tablist"] { gap: 1.65rem; }
-[data-testid="stTabs"] [role="tab"] { font-weight: 700; min-height: 2.45rem; white-space: nowrap; }
+.st-key-workflow-nav { padding: .85rem; background: #f3f8fa; border: 1px solid var(--rule); border-radius: .75rem; }
+.st-key-workflow-nav button { justify-content: flex-start; text-align: left; min-height: 2.65rem; }
 .takeaway { border-left: 3px solid var(--teal); background: #edf8f5; border-radius: .12rem .5rem .5rem .12rem;
     padding: .62rem .84rem; color: #154a47; font-size: .94rem; line-height: 1.35; }
 .split-note { margin: 0; color: var(--muted); font-size: .83rem; }
 .split-note strong { color: var(--navy); }
 .section-label { color: var(--navy); font-size: 1rem; font-weight: 730; margin: 0; }
 .sub-label { color: var(--muted); font-size: .80rem; margin: .13rem 0 0; }
+.persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .65rem; }
 .profile { border: 1px solid var(--rule); border-top: 3px solid var(--cluster); border-radius: .52rem;
-    padding: .62rem .74rem; min-height: 5.45rem; background: #fff; }
+    padding: .72rem .8rem; background: #fff; }
 .profile-title { color: var(--navy); font-size: .90rem; font-weight: 730; }
+.profile-icon { display: inline-grid; place-items: center; width: 2rem; height: 2rem;
+    border-radius: .5rem; background: #f3f8fa; margin-right: .35rem; }
+.profile h4 { font-size: .9rem; margin: .35rem 0 0; padding: 0; }
 .profile p { color: var(--muted); font-size: .77rem; margin: .25rem 0 0; line-height: 1.28; }
 .profile strong { color: var(--navy); }
 [data-testid="stMetric"] { border: 1px solid var(--rule); border-radius: .62rem; background: #f9fbfc;
@@ -78,16 +94,14 @@ PAGE_STYLE = """
 .strategy h4 { margin: .15rem 0 .32rem; padding: 0; color: var(--navy); font-size: 1.01rem; }
 .strategy p { margin: 0; color: #334d62; font-size: .87rem; }
 .strategy p + p { margin-top: .68rem; }
-@media (max-width: 900px) { .block-container { padding-left: 1.15rem; padding-right: 1.15rem; }
-    [data-testid="stTabs"] [role="tablist"] { gap: .8rem; } }
+@media (max-width: 900px) { .block-container { padding-left: 1.15rem; padding-right: 1.15rem; } }
 @media (max-width: 550px) { .synthetic-banner { left: 1rem; transform: none;
     max-width: calc(100% - 8rem); font-size: .67rem; } }
 @media (max-height: 800px) {
     .block-container { padding-top: 2.75rem; }
     .masthead h1 { font-size: clamp(2rem, 3.55vw, 3.1rem); }
     [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"],
-    [data-testid="stTabs"] [role="tabpanel"] [data-testid="stVerticalBlock"] { gap: .72rem; }
-    [data-testid="stTabs"] [role="tab"] { min-height: 2.15rem; }
+    .st-key-workflow-nav [data-testid="stVerticalBlock"] { gap: .72rem; }
 }
 </style>
 """
@@ -110,6 +124,7 @@ def set_signal(signal: float) -> None:
 
 
 def reset_demo() -> None:
+    st.session_state.view = 0
     st.session_state.signal = DEFAULT_SIGNAL
     st.session_state.segment = SEGMENTS[1]
     st.session_state.threshold = DEFAULT_THRESHOLD
@@ -198,24 +213,25 @@ def show_discovery(population, discovery, fitted) -> None:
         f'{len(population.evaluation):,} holdout &nbsp; | &nbsp; '
         f'<strong>{len(population.nonrespondents):,} scoring-only people</strong> · Seed {DEFAULT_SEED}</p>'
     )
-    left, right = st.columns([1.85, 1])
-    with left:
-        survey_heatmap(discovery)
-    with right:
-        cluster_sizes(discovery)
+    survey_heatmap(discovery)
+    cluster_sizes(discovery)
 
-    for index, column in enumerate(st.columns(4)):
+    heading("Audience personas", "These illustrative personas are creative interpretations of the survey clusters. Individual motivations can vary within each group.")
+    cards = []
+    for index, (icon, persona, description) in enumerate(PERSONAS):
         profile = discovery.profiles[index]
         drivers = np.argsort(profile - discovery.profiles.mean(axis=0))[-2:][::-1]
         descriptions = [f"{SURVEY_COLUMNS[i]} {profile[i]:.1f}" for i in drivers]
         copy = " · ".join(descriptions)
         if index == 0:
             copy = f"Lowest mean interest across the six dimensions · {profile.mean():.1f}/5"
-        with column:
-            st.html(
-                f'<div class="profile" style="--cluster:{COLORS[index]}">'
-                f'<div class="profile-title">{SEGMENTS[index]}</div><p>{copy}</p></div>'
-            )
+        cards.append(
+            f'<article class="profile" style="--cluster:{COLORS[index]}">'
+            f'<div class="profile-title"><span class="profile-icon" aria-hidden="true">{icon}</span>'
+            f'{SEGMENTS[index]}</div><h4>{persona}</h4><p>{description}</p>'
+            f'<p><strong>Survey profile</strong> · {copy}</p></article>'
+        )
+    st.html(f'<div class="persona-grid">{"".join(cards)}</div>')
 
     left, right = st.columns(2)
     with left:
@@ -292,9 +308,9 @@ def show_prediction(population, discovery, fitted) -> None:
         st.slider("Behavioral signal strength", 0.0, 1.0, step=0.05, format="%.2f", key="signal",
                   help="Strength of the simulated latent component in observed behavior, on a 0–1 scale.")
     with low:
-        st.button("Low signal", on_click=set_signal, args=(LOW_SIGNAL,), width="stretch")
+        st.button("Low signal", icon=":material/signal_cellular_1_bar:", on_click=set_signal, args=(LOW_SIGNAL,), width="stretch")
     with high:
-        st.button("High signal", on_click=set_signal, args=(HIGH_SIGNAL,), width="stretch")
+        st.button("High signal", icon=":material/signal_cellular_4_bar:", on_click=set_signal, args=(HIGH_SIGNAL,), width="stretch")
 
     metrics = (
         ("Holdout macro-F1", f"{fitted.macro_f1:.3f}"),
@@ -369,7 +385,8 @@ def show_activation(population, discovery, fitted) -> None:
         st.metric("Selected for activation", f"{activation.selected:,} · {activation.coverage:.1%}")
         title, copy = STRATEGIES[index]
         st.html(
-            f'<div class="strategy"><p><strong>Creative hypothesis · {segment}</strong></p>'
+            f'<div class="strategy"><p><span aria-hidden="true">{PERSONAS[index][0]}</span> '
+            f'<strong>Creative hypothesis · {segment}</strong></p>'
             f'<h4>{title}</h4><p>{copy}</p></div>'
         )
         st.caption("Use a randomized campaign experiment to measure incremental lift.")
@@ -391,18 +408,17 @@ def show_activation(population, discovery, fitted) -> None:
 def main() -> None:
     st.set_page_config(page_title="Fandom Intelligence Lab", layout="wide")
     st.html(PAGE_STYLE + '<div class="synthetic-banner">Illustrative synthetic data | Not production metrics</div>')
-    if "signal" not in st.session_state:
+    if "view" not in st.session_state:
         reset_demo()
+    # Keep widget values when their view is not rendered.
+    for key in ("signal", "segment", "threshold"):
+        st.session_state[key] = st.session_state[key]
 
     with st.container(key="masthead"):
-        title, reset = st.columns([5, 1], vertical_alignment="center")
-        with title:
-            st.html(
-                '<div class="masthead"><h1>Fandom Intelligence Lab</h1>'
-                '<p>Discover audience motivations in surveys and predict segment membership from behavior.</p></div>'
-            )
-        with reset:
-            st.button("Reset demo", on_click=reset_demo, width="stretch")
+        st.html(
+            '<div class="masthead"><h1>Fandom Intelligence Lab</h1>'
+            '<p>Discover audience motivations in surveys and predict segment membership from behavior.</p></div>'
+        )
     with st.container(key="steps"):
         st.html(
             '<nav class="steps" aria-label="Audience modeling workflow">'
@@ -416,15 +432,23 @@ def main() -> None:
     for preset in (DEFAULT_SIGNAL, LOW_SIGNAL, HIGH_SIGNAL):
         behavior_run(DEFAULT_SEED, preset)
     fitted = behavior_run(DEFAULT_SEED, round(st.session_state.signal, 2))
-    survey_tab, predict_tab, activate_tab = st.tabs(
-        ["1  Discover what to predict", "2  Predict at scale", "3  From prediction to decision"]
-    )
-    with survey_tab:
-        show_discovery(population, discovery, fitted)
-    with predict_tab:
-        show_prediction(population, discovery, fitted)
-    with activate_tab:
-        show_activation(population, discovery, fitted)
+    navigation, content = st.columns([1, 4], gap="large")
+    with navigation, st.container(key="workflow-nav"):
+        heading("Workflow")
+        for index, (label, icon) in enumerate(VIEWS):
+            st.button(
+                label, icon=icon, key=f"view_{index}", width="stretch",
+                type="primary" if st.session_state.view == index else "secondary",
+                on_click=st.session_state.__setitem__, args=("view", index),
+            )
+        st.button("Reset demo", icon=":material/restart_alt:", on_click=reset_demo, width="stretch")
+    with content:
+        if st.session_state.view == 0:
+            show_discovery(population, discovery, fitted)
+        elif st.session_state.view == 1:
+            show_prediction(population, discovery, fitted)
+        else:
+            show_activation(population, discovery, fitted)
 
 
 if __name__ == "__main__":
