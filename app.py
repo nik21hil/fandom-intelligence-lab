@@ -143,6 +143,15 @@ PAGE_STYLE = """
     border-color: var(--view-accent);
 }
 .st-key-workspace [data-testid="stSelectbox"] [data-baseweb="select"] svg { color: var(--view-accent); }
+@media (forced-colors: none) {
+    .st-key-workspace [data-baseweb="slider"] div:has(> [role="slider"]) {
+        filter: url(#workflow-slider-accent);
+    }
+    .st-key-workspace [data-baseweb="slider"] [role="slider"] { background-color: var(--view-accent); }
+    .st-key-workspace [data-testid="stSliderThumbValue"] { color: var(--view-accent); }
+}
+.slider-filter { position: absolute; width: 0; height: 0; }
+.slider-filter feFlood { flood-color: var(--view-accent); }
 /* Streamlit renders the open options outside the workspace. */
 [data-testid="stSelectboxVirtualDropdown"] { background: var(--view-tint); }
 [data-testid="stSelectboxVirtualDropdown"] [role="option"]:is(:hover, [aria-selected="true"]) {
@@ -212,6 +221,13 @@ PAGE_STYLE = """
     .st-key-workflow-nav [data-testid="stVerticalBlock"] { gap: .72rem; }
 }
 </style>
+<!-- Recolor the native slider while preserving its live fill and the unfilled track's opacity. -->
+<svg class="slider-filter" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <filter id="workflow-slider-accent" x="-25%" y="-400%" width="150%" height="900%">
+        <feFlood />
+        <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+</svg>
 """
 
 
