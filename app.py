@@ -80,7 +80,9 @@ PAGE_STYLE = """
 .st-key-workspace { padding: .8rem; border: 1px solid var(--rule); border-radius: .85rem;
     background: #ffffff; box-shadow: 0 6px 20px #19334c0c; }
 .st-key-workspace div:has(> [class*="st-key-view_body_"]) {
-    height: clamp(270px, calc(100dvh - 355px), 680px) !important;
+    --workspace-height: clamp(270px, calc(100dvh - 355px), 680px);
+    height: var(--workspace-height) !important;
+    flex-basis: var(--workspace-height) !important;
 }
 .st-key-workspace [class*="st-key-view_body_"] {
     height: 100% !important;
