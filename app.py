@@ -63,8 +63,10 @@ PAGE_STYLE = """
     --workspace-height: clamp(270px, calc(100dvh - 355px), 680px); --pane-padding: .75rem;
     --toolbar-height: 2.75rem; --pane-gap: .65rem;
     --header-background: radial-gradient(ellipse at 12% 120%, var(--teal) 0%, transparent 48%),
+        radial-gradient(ellipse at 94% 115%, #794878 0%, transparent 49%),
         radial-gradient(ellipse at 95% -45%, #456398 0%, transparent 60%), #13273d;
     --workflow-background: radial-gradient(ellipse at 12% 120%, #76c6bf 0%, transparent 48%),
+        radial-gradient(ellipse at 94% 115%, #dab7d8 0%, transparent 49%),
         radial-gradient(ellipse at 95% -45%, #8ea9d7 0%, transparent 60%), #c7d9ef;
     --workflow-border: #afc6de; --discovery-tile-title-size: 1rem; }
 [data-testid="stAppViewContainer"] { background: #eef4f8; }
